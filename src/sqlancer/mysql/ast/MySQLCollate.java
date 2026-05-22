@@ -12,6 +12,11 @@ public class MySQLCollate extends UnaryNode<MySQLExpression> implements MySQLExp
     }
 
     @Override
+    public MySQLConstant getExpectedValue() {
+        return expr.getExpectedValue();
+    }
+
+    @Override
     public String getOperatorRepresentation() {
         return String.format("COLLATE '%s'", collate);
     }

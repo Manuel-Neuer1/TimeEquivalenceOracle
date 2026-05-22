@@ -29,8 +29,6 @@ import sqlancer.oceanbase.ast.OceanBaseUnaryPrefixOperation;
 public class OceanBaseToStringVisitor extends ToStringVisitor<OceanBaseExpression> implements OceanBaseVisitor {
 
     int ref;
-    private final Randomly r = new Randomly();
-
     @Override
     public void visitSpecific(OceanBaseExpression expr) {
         OceanBaseVisitor.super.visit(expr);
@@ -256,16 +254,7 @@ public class OceanBaseToStringVisitor extends ToStringVisitor<OceanBaseExpressio
 
     @Override
     public void visit(OceanBaseStringExpression op) {
-        if (op.getStr().contains("SELECT")) {
-            sb.append(op.getStr());
-        } else {
-            String str = op.getStr();
-            if (!str.isEmpty()) {
-                sb.append(r.getInteger(0, 100000));
-            } else {
-                sb.append(r.getInteger(0, 1000000));
-            }
-        }
+        sb.append(op.getStr());
     }
 
     public void visit(OceanBaseStringExpression op, int type) {

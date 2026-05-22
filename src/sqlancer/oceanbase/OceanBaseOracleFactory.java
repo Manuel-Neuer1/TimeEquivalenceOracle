@@ -9,6 +9,7 @@ import sqlancer.common.oracle.TestOracle;
 import sqlancer.common.query.ExpectedErrors;
 import sqlancer.oceanbase.gen.OceanBaseExpressionGenerator;
 import sqlancer.oceanbase.oracle.OceanBasePivotedQuerySynthesisOracle;
+import sqlancer.oceanbase.oracle.OceanBaseTimeEquivalenceOracle;
 
 public enum OceanBaseOracleFactory implements OracleFactory<OceanBaseGlobalState> {
 
@@ -45,6 +46,12 @@ public enum OceanBaseOracleFactory implements OracleFactory<OceanBaseGlobalState
         @Override
         public boolean requiresAllTablesToContainRows() {
             return true;
+        }
+    },
+    TIME_EQUIV {
+        @Override
+        public TestOracle<OceanBaseGlobalState> create(OceanBaseGlobalState globalState) throws SQLException {
+            return new OceanBaseTimeEquivalenceOracle(globalState);
         }
     }
 }

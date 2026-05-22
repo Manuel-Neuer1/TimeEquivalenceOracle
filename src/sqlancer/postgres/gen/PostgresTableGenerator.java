@@ -24,6 +24,7 @@ public class PostgresTableGenerator {
     private final StringBuilder sb = new StringBuilder();
     private boolean isTemporaryTable;
     private boolean isPartitionedTable;
+    private boolean shouldPartitionTable;
     private final PostgresSchema newSchema;
     private final List<PostgresColumn> columnsToBeAdded = new ArrayList<>();
     protected final ExpectedErrors errors = new ExpectedErrors();
@@ -66,12 +67,14 @@ public class PostgresTableGenerator {
 
     protected SQLQueryAdapter generate() {
         columnCanHavePrimaryKey = true;
+        // Decide partitioning early so we can avoid illegal UNLOGGED + PARTITION BY
+        shouldPartitionTable = !Randomly.getBoolean();
         sb.append("CREATE");
         if (Randomly.getBoolean()) {
             sb.append(" ");
             isTemporaryTable = true;
             sb.append(Randomly.fromOptions("TEMPORARY", "TEMP"));
-        } else if (Randomly.getBoolean()) {
+        } else if (Randomly.getBoolean() && !shouldPartitionTable) {
             sb.append(" UNLOGGED");
         }
         sb.append(" TABLE");
@@ -155,7 +158,7 @@ public class PostgresTableGenerator {
     }
 
     private void generatePartitionBy() {
-        if (Randomly.getBoolean()) {
+        if (!shouldPartitionTable) {
             isPartitionedTable = false;
             return;
         }

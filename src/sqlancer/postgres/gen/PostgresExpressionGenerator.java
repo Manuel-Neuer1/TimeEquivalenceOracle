@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -134,6 +135,10 @@ public class PostgresExpressionGenerator implements ExpressionGenerator<Postgres
     private PostgresExpression generateFunctionWithUnknownResult(int depth, PostgresDataType type) {
         List<PostgresFunctionWithUnknownResult> supportedFunctions = PostgresFunctionWithUnknownResult
                 .getSupportedFunctions(type);
+        // 仅保留稳定函数白名单，避免环境相关/不稳定函数带来伪不一致
+        supportedFunctions = supportedFunctions.stream()
+                .filter(f -> STABLE_UNKNOWN_FUNCTIONS.contains(f.getName()))
+                .collect(Collectors.toList());
         // filters functions by allowed type (STABLE 's', IMMUTABLE 'i', VOLATILE 'v')
         supportedFunctions = supportedFunctions.stream()
                 .filter(f -> allowedFunctionTypes.contains(functionsAndTypes.get(f.getName())))
@@ -144,6 +149,12 @@ public class PostgresExpressionGenerator implements ExpressionGenerator<Postgres
         PostgresFunctionWithUnknownResult randomFunction = Randomly.fromList(supportedFunctions);
         return new PostgresFunction(randomFunction, type, randomFunction.getArguments(type, this, depth + 1));
     }
+
+    // 稳定函数白名单（只选取确定性强、与环境无关的字符串类函数）
+    private static final Set<String> STABLE_UNKNOWN_FUNCTIONS = Set.of(
+            "ascii", "btrim", "chr", "initcap", "left", "lower", "md5", "upper", "quote_literal", "quote_ident",
+            "regex_replace", "replace", "reverse", "right", "rpad", "rtrim", "split_part", "strpos", "substr",
+            "to_ascii", "translate", "to_hex");
 
     private PostgresExpression generateFunctionWithKnownResult(int depth, PostgresDataType type) {
         List<PostgresFunctionWithResult> functions = Stream.of(PostgresFunction.PostgresFunctionWithResult.values())

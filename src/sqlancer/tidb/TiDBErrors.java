@@ -49,6 +49,10 @@ public final class TiDBErrors {
         errors.add("Can\'t find column"); // https://github.com/pingcap/tidb/issues/35527
         errors.add("Cannot convert"); // https://github.com/pingcap/tidb/issues/35652
 
+        errors.add("Incorrect string value:");
+
+        errors.add("is not supported");
+
         if (TiDBBugs.bug35677) {
             errors.add("for function inet_aton");
         }

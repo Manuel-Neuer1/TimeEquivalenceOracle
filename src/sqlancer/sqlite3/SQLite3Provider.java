@@ -125,55 +125,57 @@ public class SQLite3Provider extends SQLProviderAdapter<SQLite3GlobalState, SQLi
         int nrPerformed = 0;
         Randomly r = globalState.getRandomly();
         switch (a) {
-        case CREATE_VIEW:
-            nrPerformed = r.getInteger(0, 2);
-            break;
-        case DELETE:
-        case DROP_VIEW:
-        case DROP_INDEX:
-            nrPerformed = r.getInteger(0, 0);
-            break;
-        case ALTER:
-            nrPerformed = r.getInteger(0, 0);
-            break;
-        case EXPLAIN:
-        case CREATE_TRIGGER:
-        case DROP_TABLE:
-            nrPerformed = r.getInteger(0, 0);
-            break;
-        case VACUUM:
-        case CHECK_RTREE_TABLE:
-            nrPerformed = r.getInteger(0, 3);
-            break;
-        case INSERT:
-            nrPerformed = r.getInteger(0, globalState.getOptions().getMaxNumberInserts());
-            break;
-        case MANIPULATE_STAT_TABLE:
-            nrPerformed = r.getInteger(0, 5);
-            break;
-        case CREATE_INDEX:
-            nrPerformed = r.getInteger(0, 5);
-            break;
-        case VIRTUAL_TABLE_ACTION:
-        case UPDATE:
-            nrPerformed = r.getInteger(0, 30);
-            break;
-        case PRAGMA:
-            nrPerformed = r.getInteger(0, 20);
-            break;
-        case CREATE_TABLE:
-        case CREATE_VIRTUALTABLE:
-        case CREATE_RTREETABLE:
-            nrPerformed = 0;
-            break;
-        case TRANSACTION_START:
-        case REINDEX:
-        case ANALYZE:
-        case ROLLBACK_TRANSACTION:
-        case COMMIT:
-        default:
-            nrPerformed = r.getInteger(1, 10);
-            break;
+            case CREATE_VIEW:
+                nrPerformed = r.getInteger(0, 0);
+                break;
+            case DELETE:
+            case DROP_VIEW:
+            case DROP_INDEX:
+                nrPerformed = r.getInteger(0, 0);
+                break;
+            case ALTER:
+                nrPerformed = r.getInteger(0, 1);
+                break;
+            case EXPLAIN:
+            case CREATE_TRIGGER:
+            case DROP_TABLE:
+                nrPerformed = r.getInteger(0, 0);
+                break;
+            case VACUUM:
+            case CHECK_RTREE_TABLE:
+                nrPerformed = r.getInteger(0, 1);
+                break;
+            case INSERT:
+                nrPerformed = r.getInteger(1, globalState.getOptions().getMaxNumberInserts());
+                break;
+            case MANIPULATE_STAT_TABLE:
+                nrPerformed = r.getInteger(0, 1);
+                break;
+            case CREATE_INDEX:
+                nrPerformed = r.getInteger(0, 1);
+                break;
+            case VIRTUAL_TABLE_ACTION:
+            case UPDATE:
+                nrPerformed = r.getInteger(0, 30);
+                break;
+            case PRAGMA:
+                nrPerformed = r.getInteger(0, 0);
+                break;
+            case CREATE_TABLE:
+                nrPerformed = r.getInteger(0, 2);
+                break;
+            case CREATE_VIRTUALTABLE:
+            case CREATE_RTREETABLE:
+                nrPerformed = 0;
+                break;
+            case TRANSACTION_START:
+            case REINDEX:
+            case ANALYZE:
+            case ROLLBACK_TRANSACTION:
+            case COMMIT:
+            default:
+                nrPerformed = r.getInteger(0, 1);
+                break;
         }
         return nrPerformed;
     }
@@ -245,21 +247,21 @@ public class SQLite3Provider extends SQLProviderAdapter<SQLite3GlobalState, SQLi
             options.remove(TableType.RTREE);
         }
         switch (Randomly.fromList(options)) {
-        case NORMAL:
-            String tableName = DBMSCommon.createTableName(i);
-            tableQuery = SQLite3TableGenerator.createTableStatement(tableName, globalState);
-            break;
-        case FTS:
-            String ftsTableName = "v" + DBMSCommon.createTableName(i);
-            tableQuery = SQLite3CreateVirtualFTSTableGenerator.createTableStatement(ftsTableName,
-                    globalState.getRandomly());
-            break;
-        case RTREE:
-            String rTreeTableName = "rt" + i;
-            tableQuery = SQLite3CreateVirtualRtreeTabelGenerator.createTableStatement(rTreeTableName, globalState);
-            break;
-        default:
-            throw new AssertionError();
+            case NORMAL:
+                String tableName = DBMSCommon.createTableName(i);
+                tableQuery = SQLite3TableGenerator.createTableStatement(tableName, globalState);
+                break;
+            case FTS:
+                String ftsTableName = "v" + DBMSCommon.createTableName(i);
+                tableQuery = SQLite3CreateVirtualFTSTableGenerator.createTableStatement(ftsTableName,
+                        globalState.getRandomly());
+                break;
+            case RTREE:
+                String rTreeTableName = "rt" + i;
+                tableQuery = SQLite3CreateVirtualRtreeTabelGenerator.createTableStatement(rTreeTableName, globalState);
+                break;
+            default:
+                throw new AssertionError();
         }
         return tableQuery;
     }

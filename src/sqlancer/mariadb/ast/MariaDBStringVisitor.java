@@ -63,6 +63,10 @@ public class MariaDBStringVisitor extends MariaDBVisitor {
                 visit(s.getGroupBys().get(i));
             }
         }
+        if (s.getHavingClause() != null) {
+            sb.append(" HAVING ");
+            visit(s.getHavingClause());
+        }
     }
 
     @Override

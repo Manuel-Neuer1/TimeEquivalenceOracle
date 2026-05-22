@@ -15,6 +15,8 @@ import sqlancer.duckdb.test.DuckDBQueryPartitioningAggregateTester;
 import sqlancer.duckdb.test.DuckDBQueryPartitioningDistinctTester;
 import sqlancer.duckdb.test.DuckDBQueryPartitioningGroupByTester;
 import sqlancer.duckdb.test.DuckDBQueryPartitioningHavingTester;
+import sqlancer.duckdb.test.DuckDBTimeEquivalenceOracle;
+import sqlancer.duckdb.test.DuckDBTimeEquivalenceJoinOracle;
 
 public enum DuckDBOracleFactory implements OracleFactory<DuckDBProvider.DuckDBGlobalState> {
     NOREC {
@@ -80,6 +82,20 @@ public enum DuckDBOracleFactory implements OracleFactory<DuckDBProvider.DuckDBGl
             oracles.add(DISTINCT.create(globalState));
             oracles.add(GROUP_BY.create(globalState));
             return new CompositeTestOracle<DuckDBProvider.DuckDBGlobalState>(oracles, globalState);
+        }
+    },
+    TIME_EQUIV {
+        @Override
+        public TestOracle<DuckDBProvider.DuckDBGlobalState> create(DuckDBProvider.DuckDBGlobalState globalState)
+                throws SQLException {
+            return new DuckDBTimeEquivalenceOracle(globalState);
+        }
+    },
+    TIME_EQUIV_JOIN {
+        @Override
+        public TestOracle<DuckDBProvider.DuckDBGlobalState> create(DuckDBProvider.DuckDBGlobalState globalState)
+                throws SQLException {
+            return new DuckDBTimeEquivalenceJoinOracle(globalState);
         }
     };
 

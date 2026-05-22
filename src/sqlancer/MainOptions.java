@@ -25,7 +25,7 @@ public class MainOptions {
     private long randomSeed = -1; // NOPMD
 
     @Parameter(names = { "--num-tries" }, description = "Specifies after how many found errors to stop testing")
-    private int totalNumberTries = 100; // NOPMD
+    private int totalNumberTries = 10000; // NOPMD
 
     @Parameter(names = { "--max-num-inserts" }, description = "Specifies how many INSERT statements should be issued")
     private int maxNumberInserts = 30; // NOPMD
@@ -36,7 +36,7 @@ public class MainOptions {
 
     @Parameter(names = {
             "--num-queries" }, description = "Specifies the number of queries to be issued to a database before creating a new database")
-    private int nrQueries = 100000; // NOPMD
+    private int nrQueries = 10000000; // NOPMD
 
     @Parameter(names = {
             "--num-statement-kind-retries" }, description = "Specifies the number of times a specific statement kind (e.g., INSERT) should be retried when the DBMS indicates that it failed")

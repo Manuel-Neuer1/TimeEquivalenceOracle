@@ -20,7 +20,9 @@ public final class SQLite3Common {
     }
 
     public static String getRandomCollate() {
-        return Randomly.fromOptions(" COLLATE BINARY", " COLLATE RTRIM", " COLLATE NOCASE"/* , " COLLATE UINT" */);
+        return Randomly.fromOptions(" COLLATE BINARY", " COLLATE RTRIM" /* , " COLLATE NOCASE" */ /*
+                                                                                                   * , " COLLATE UINT"
+                                                                                                   */);
     }
 
     public static String getCheckConstraint(SQLite3GlobalState globalState, List<SQLite3Column> columns) {

@@ -84,36 +84,42 @@ public class TiDBProvider extends SQLProviderAdapter<TiDBGlobalState, TiDBOption
     private static int mapActions(TiDBGlobalState globalState, Action a) {
         Randomly r = globalState.getRandomly();
         switch (a) {
-        case ANALYZE_TABLE:
-        case CREATE_INDEX:
-            return r.getInteger(0, 2);
-        case INSERT:
-            return r.getInteger(0, globalState.getOptions().getMaxNumberInserts());
-        case TRUNCATE:
-        case DELETE:
-        case ADMIN_CHECKSUM_TABLE:
-            return r.getInteger(0, 2);
-        case SET:
-        case UPDATE:
-            return r.getInteger(0, 5);
-        case VIEW_GENERATOR:
-            // https://github.com/tidb-challenge-program/bug-hunting-issue/issues/8
-            return r.getInteger(0, 2);
-        case ALTER_TABLE:
-            return r.getInteger(0, 10); // https://github.com/tidb-challenge-program/bug-hunting-issue/issues/10
-        case CREATE_TABLE:
-        case DROP_TABLE:
-        case DROP_VIEW:
-            return 0;
-        default:
-            throw new AssertionError(a);
+            case ANALYZE_TABLE:
+            case CREATE_INDEX:
+                return r.getInteger(0, 2);
+            case INSERT:
+                return r.getInteger(0, globalState.getOptions().getMaxNumberInserts());
+            case TRUNCATE:
+            case DELETE:
+            case ADMIN_CHECKSUM_TABLE:
+                return r.getInteger(0, 2);
+            case SET:
+            case UPDATE:
+                return r.getInteger(0, 5);
+            case VIEW_GENERATOR:
+                // https://github.com/tidb-challenge-program/bug-hunting-issue/issues/8
+                return r.getInteger(0, 2);
+            case ALTER_TABLE:
+                return r.getInteger(0, 5); // https://github.com/tidb-challenge-program/bug-hunting-issue/issues/10
+            case CREATE_TABLE:
+            case DROP_TABLE:
+            case DROP_VIEW:
+                return 0;
+            default:
+                throw new AssertionError(a);
         }
 
     }
 
     @Override
     public void generateDatabase(TiDBGlobalState globalState) throws Exception {
-        for (int i = 0; i < Randomly.fromOptions(1, 2); i++) {
+        int minTables = 1;
+        if (globalState.getDbmsSpecificOptions().getTestOracleFactory().stream()
+                .anyMatch((o) -> o == TiDBOracleFactory.INNER_CROSS_JOIN)) {
+            minTables = 2;
+        }
+        int targetTables = (int) Randomly.getNotCachedInteger(minTables, minTables + 2);
+        while (globalState.getSchema().getDatabaseTables().size() < targetTables) {
             boolean success;
             do {
                 SQLQueryAdapter qt = new TiDBTableGenerator().getQuery(globalState);

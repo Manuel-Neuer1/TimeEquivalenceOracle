@@ -13,6 +13,9 @@ import sqlancer.common.oracle.TestOracle;
 import sqlancer.common.query.ExpectedErrors;
 import sqlancer.common.query.SQLancerResultSet;
 import sqlancer.tidb.oracle.TiDBDQPOracle;
+import sqlancer.tidb.oracle.TiDBJoinEquivalenceOracle;
+import sqlancer.tidb.oracle.TiDBSetOpOracle;
+import sqlancer.tidb.oracle.TiDBTimeEquivalenceOracle;
 import sqlancer.tidb.oracle.TiDBTLPHavingOracle;
 
 public enum TiDBOracleFactory implements OracleFactory<TiDBProvider.TiDBGlobalState> {
@@ -71,6 +74,27 @@ public enum TiDBOracleFactory implements OracleFactory<TiDBProvider.TiDBGlobalSt
         public TestOracle<TiDBProvider.TiDBGlobalState> create(TiDBProvider.TiDBGlobalState globalState)
                 throws SQLException {
             return new TiDBDQPOracle(globalState);
+        }
+    },
+    INNER_CROSS_JOIN {
+        @Override
+        public TestOracle<TiDBProvider.TiDBGlobalState> create(TiDBProvider.TiDBGlobalState globalState)
+                throws SQLException {
+            return new TiDBJoinEquivalenceOracle(globalState);
+        }
+    },
+    SET_OP {
+        @Override
+        public TestOracle<TiDBProvider.TiDBGlobalState> create(TiDBProvider.TiDBGlobalState globalState)
+                throws SQLException {
+            return new TiDBSetOpOracle(globalState);
+        }
+    },
+    TIME_EQUIV {
+        @Override
+        public TestOracle<TiDBProvider.TiDBGlobalState> create(TiDBProvider.TiDBGlobalState globalState)
+                throws SQLException {
+            return new TiDBTimeEquivalenceOracle(globalState);
         }
     };
 

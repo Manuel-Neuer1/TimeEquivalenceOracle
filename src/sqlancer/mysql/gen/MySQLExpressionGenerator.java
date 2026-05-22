@@ -74,28 +74,28 @@ public class MySQLExpressionGenerator extends UntypedExpressionGenerator<MySQLEx
             return generateLeafNode();
         }
         switch (Randomly.fromOptions(Actions.values())) {
-        case COLUMN:
-            return generateColumn();
-        case LITERAL:
-            return generateConstant();
-        case UNARY_PREFIX_OPERATION:
-            MySQLExpression subExpr = generateExpression(depth + 1);
-            MySQLUnaryPrefixOperator random = MySQLUnaryPrefixOperator.getRandom();
-            return new MySQLUnaryPrefixOperation(subExpr, random);
-        case UNARY_POSTFIX:
-            return new MySQLUnaryPostfixOperation(generateExpression(depth + 1),
-                    Randomly.fromOptions(MySQLUnaryPostfixOperation.UnaryPostfixOperator.values()),
-                    Randomly.getBoolean());
-        case COMPUTABLE_FUNCTION:
-            return getComputableFunction(depth + 1);
-        case BINARY_LOGICAL_OPERATOR:
-            return new MySQLBinaryLogicalOperation(generateExpression(depth + 1), generateExpression(depth + 1),
-                    MySQLBinaryLogicalOperator.getRandom());
+            case COLUMN:
+                return generateColumn();
+            case LITERAL:
+                return generateConstant();
+            case UNARY_PREFIX_OPERATION:
+                MySQLExpression subExpr = generateExpression(depth + 1);
+                MySQLUnaryPrefixOperator random = MySQLUnaryPrefixOperator.getRandom();
+                return new MySQLUnaryPrefixOperation(subExpr, random);
+            case UNARY_POSTFIX:
+                return new MySQLUnaryPostfixOperation(generateExpression(depth + 1),
+                        Randomly.fromOptions(MySQLUnaryPostfixOperation.UnaryPostfixOperator.values()),
+                        Randomly.getBoolean());
+            case COMPUTABLE_FUNCTION:
+                return getComputableFunction(depth + 1);
+            case BINARY_LOGICAL_OPERATOR:
+                return new MySQLBinaryLogicalOperation(generateExpression(depth + 1), generateExpression(depth + 1),
+                        MySQLBinaryLogicalOperator.getRandom());
         case BINARY_COMPARISON_OPERATION:
             return new MySQLBinaryComparisonOperation(generateExpression(depth + 1), generateExpression(depth + 1),
                     BinaryComparisonOperator.getRandom());
-        case CAST:
-            return new MySQLCastOperation(generateExpression(depth + 1), MySQLCastOperation.CastType.getRandom());
+            case CAST:
+                return new MySQLCastOperation(generateExpression(depth + 1), MySQLCastOperation.CastType.getRandom());
         case IN_OPERATION:
             MySQLExpression expr = generateExpression(depth + 1);
             List<MySQLExpression> rightList = new ArrayList<>();
@@ -103,35 +103,36 @@ public class MySQLExpressionGenerator extends UntypedExpressionGenerator<MySQLEx
                 rightList.add(generateExpression(depth + 1));
             }
             return new MySQLInOperation(expr, rightList, Randomly.getBoolean());
-        case BINARY_OPERATION:
-            if (MySQLBugs.bug99135) {
-                throw new IgnoreMeException();
-            }
-            return new MySQLBinaryOperation(generateExpression(depth + 1), generateExpression(depth + 1),
-                    MySQLBinaryOperator.getRandom());
-        case EXISTS:
-            return getExists();
-        case BETWEEN_OPERATOR:
-            if (MySQLBugs.bug99181) {
-                // TODO: there are a number of bugs that are triggered by the BETWEEN operator
-                throw new IgnoreMeException();
-            }
-            return new MySQLBetweenOperation(generateExpression(depth + 1), generateExpression(depth + 1),
-                    generateExpression(depth + 1));
-        case CASE_OPERATOR:
-            int nr = Randomly.smallNumber() + 1;
-            return new MySQLCaseOperator(generateExpression(depth + 1), generateExpressions(nr, depth + 1),
-                    generateExpressions(nr, depth + 1), generateExpression(depth + 1));
+            case BINARY_OPERATION:
+                if (MySQLBugs.bug99135) {
+                    throw new IgnoreMeException();
+                }
+                return new MySQLBinaryOperation(generateExpression(depth + 1), generateExpression(depth + 1),
+                        MySQLBinaryOperator.getRandom());
+            case EXISTS:
+                return getExists();
+            case BETWEEN_OPERATOR:
+                if (MySQLBugs.bug99181) {
+                    // TODO: there are a number of bugs that are triggered by the BETWEEN operator
+                    throw new IgnoreMeException();
+                }
+                return new MySQLBetweenOperation(generateExpression(depth + 1), generateExpression(depth + 1),
+                        generateExpression(depth + 1));
+            case CASE_OPERATOR:
+                int nr = Randomly.smallNumber() + 1;
+                return new MySQLCaseOperator(generateExpression(depth + 1), generateExpressions(nr, depth + 1),
+                        generateExpressions(nr, depth + 1), generateExpression(depth + 1));
         default:
             throw new AssertionError();
         }
     }
 
+
     private MySQLExpression getExists() {
         if (Randomly.getBoolean()) {
             return new MySQLExists(new MySQLStringExpression("SELECT 1", MySQLConstant.createTrue()));
         } else {
-            return new MySQLExists(new MySQLStringExpression("SELECT 1 wHERE FALSE", MySQLConstant.createFalse()));
+            return new MySQLExists(new MySQLStringExpression("SELECT 1 WHERE FALSE", MySQLConstant.createFalse()));
         }
     }
 
@@ -165,19 +166,19 @@ public class MySQLExpressionGenerator extends UntypedExpressionGenerator<MySQLEx
             values = ConstantType.values();
         }
         switch (Randomly.fromOptions(values)) {
-        case INT:
-            return MySQLConstant.createIntConstant((int) state.getRandomly().getInteger());
-        case NULL:
-            return MySQLConstant.createNullConstant();
-        case STRING:
-            /* Replace characters that still trigger open bugs in MySQL */
-            String string = state.getRandomly().getString().replace("\\", "").replace("\n", "");
-            return MySQLConstant.createStringConstant(string);
-        case DOUBLE:
-            double val = state.getRandomly().getDouble();
-            return new MySQLDoubleConstant(val);
-        default:
-            throw new AssertionError();
+            case INT:
+                return MySQLConstant.createIntConstant((int) state.getRandomly().getInteger());
+            case NULL:
+                return MySQLConstant.createNullConstant();
+            case STRING:
+                /* Replace characters that still trigger open bugs in MySQL */
+                String string = state.getRandomly().getString().replace("\\", "").replace("\n", "");
+                return MySQLConstant.createStringConstant(string);
+            case DOUBLE:
+                double val = state.getRandomly().getDouble();
+                return new MySQLDoubleConstant(val);
+            default:
+                throw new AssertionError();
         }
     }
 

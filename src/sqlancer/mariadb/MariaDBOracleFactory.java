@@ -8,6 +8,7 @@ import sqlancer.common.oracle.TestOracle;
 import sqlancer.common.query.ExpectedErrors;
 import sqlancer.mariadb.gen.MariaDBExpressionGenerator;
 import sqlancer.mariadb.oracle.MariaDBDQPOracle;
+import sqlancer.mariadb.oracle.MariaDBTimeEquivalenceOracle;
 
 public enum MariaDBOracleFactory implements OracleFactory<MariaDBProvider.MariaDBGlobalState> {
 
@@ -31,6 +32,13 @@ public enum MariaDBOracleFactory implements OracleFactory<MariaDBProvider.MariaD
         public TestOracle<MariaDBProvider.MariaDBGlobalState> create(MariaDBProvider.MariaDBGlobalState globalState)
                 throws SQLException {
             return new MariaDBDQPOracle(globalState);
+        }
+    },
+    TIME_EQUIV {
+        @Override
+        public TestOracle<MariaDBProvider.MariaDBGlobalState> create(MariaDBProvider.MariaDBGlobalState globalState)
+                throws SQLException {
+            return new MariaDBTimeEquivalenceOracle(globalState);
         }
     }
 }

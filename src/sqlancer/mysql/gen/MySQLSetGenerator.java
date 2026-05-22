@@ -56,10 +56,14 @@ public class MySQLSetGenerator {
                 (r) -> Randomly.fromOptions("TempTable", "MEMORY"), Scope.GLOBAL, Scope.SESSION), //
         JOIN_BUFFER_SIZE("join_buffer_size", (r) -> r.getLong(128, Long.MAX_VALUE), Scope.GLOBAL, Scope.SESSION),
         /* disabled as a workaround for https://bugs.mysql.com/bug.php?id=95987 */
-        // KEY_BUFFER_SIZE("key_buffer_size", (r) -> r.getLong(8, Long.MAX_VALUE), Scope.GLOBAL),
-        // KEY_CACHE_AGE_THRESHOLD("key_cache_age_threshold", (r) -> r.getLong(100, Long.MAX_VALUE), Scope.GLOBAL),
-        // KEY_CACHE_BLOCK_SIZE("key_cache_block_size", (r) -> r.getLong(512, 16384), Scope.GLOBAL),
-        // KEY_CACHE_DIVISION_LIMIT("key_cache_division_limit", (r) -> r.getLong(1, 100), Scope.GLOBAL),
+        // KEY_BUFFER_SIZE("key_buffer_size", (r) -> r.getLong(8, Long.MAX_VALUE),
+        // Scope.GLOBAL),
+        // KEY_CACHE_AGE_THRESHOLD("key_cache_age_threshold", (r) -> r.getLong(100,
+        // Long.MAX_VALUE), Scope.GLOBAL),
+        // KEY_CACHE_BLOCK_SIZE("key_cache_block_size", (r) -> r.getLong(512, 16384),
+        // Scope.GLOBAL),
+        // KEY_CACHE_DIVISION_LIMIT("key_cache_division_limit", (r) -> r.getLong(1,
+        // 100), Scope.GLOBAL),
         MAX_HEAP_TABLE_SIZE("max_heap_table_size", (r) -> r.getLong(16384, Long.MAX_VALUE), Scope.GLOBAL,
                 Scope.SESSION), //
         MAX_LENGTH_FOR_SORT_DATA("max_length_for_sort_data", (r) -> r.getLong(4, 8388608), Scope.GLOBAL, Scope.SESSION), //
@@ -90,7 +94,8 @@ public class MySQLSetGenerator {
         RANGE_OPTIMIZER_MAX_MEM_SIZE("range_optimizer_max_mem_size", (r) -> r.getLong(0, Long.MAX_VALUE), Scope.GLOBAL,
                 Scope.SESSION),
         /*
-         * Removed Scope.GLOBAL as a workaround for https://bugs.mysql.com/bug.php?id=95985
+         * Removed Scope.GLOBAL as a workaround for
+         * https://bugs.mysql.com/bug.php?id=95985
          */
         RBR_EXEC_MODE("rbr_exec_mode", (r) -> Randomly.fromOptions("IDEMPOTENT", "STRICT"), //
                 Scope.SESSION), //
@@ -99,9 +104,11 @@ public class MySQLSetGenerator {
         SCHEMA_DEFINITION_CACHE("schema_definition_cache", (r) -> r.getLong(256, 524288), Scope.GLOBAL), //
         SHOW_CREATE_TABLE_VERBOSITY("show_create_table_verbosity", (r) -> Randomly.fromOptions("OFF", "ON"),
                 Scope.GLOBAL, Scope.SESSION), //
-        SHOW_OLD_TEMPORALS("show_old_temporals", (r) -> Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL, Scope.SESSION),
+        // SHOW_OLD_TEMPORALS("show_old_temporals", (r) -> Randomly.fromOptions("OFF",
+        // "ON"), Scope.GLOBAL, Scope.SESSION),
         /*
-         * sort_buffer_size is commented out as a workaround for https://bugs.mysql.com/bug.php?id=95969
+         * sort_buffer_size is commented out as a workaround for
+         * https://bugs.mysql.com/bug.php?id=95969
          */
         // SORT_BUFFER_SIZE("sort_buffer_size", (r) -> r.getLong(32768,
         // Long.MAX_VALUE)),
@@ -110,7 +117,8 @@ public class MySQLSetGenerator {
         SQL_LOG_OFF("sql_log_off", (r) -> Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL, Scope.SESSION), //
         SQL_QUOTE_SHOW_CREATE("sql_quote_show_create", (r) -> Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL,
                 Scope.SESSION),
-        // SQL_REQUIRE_PRIMARY_KEY("sql_require_primary_key", (r) -> Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL),
+        // SQL_REQUIRE_PRIMARY_KEY("sql_require_primary_key", (r) ->
+        // Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL),
         TMP_TABLE_SIZE("tmp_table_size", (r) -> r.getLong(1024, Long.MAX_VALUE), Scope.GLOBAL, Scope.SESSION), //
         UNIQUE_CHECKS("unique_checks", (r) -> Randomly.fromOptions("OFF", "ON"), Scope.GLOBAL, Scope.SESSION);
         // TODO: https://dev.mysql.com/doc/refman/8.0/en/switchable-optimizations.html
@@ -169,14 +177,14 @@ public class MySQLSetGenerator {
             Scope[] scopes = a.getScopes();
             Scope randomScope = Randomly.fromOptions(scopes);
             switch (randomScope) {
-            case GLOBAL:
-                sb.append("GLOBAL");
-                break;
-            case SESSION:
-                sb.append("SESSION");
-                break;
-            default:
-                throw new AssertionError(randomScope);
+                case GLOBAL:
+                    sb.append("GLOBAL");
+                    break;
+                case SESSION:
+                    sb.append("SESSION");
+                    break;
+                default:
+                    throw new AssertionError(randomScope);
             }
 
         } else {

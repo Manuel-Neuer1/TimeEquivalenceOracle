@@ -11,7 +11,7 @@ public class ClickHouseBinaryLogicalOperation extends ClickHouseExpression {
     private final String textRepresentation;
 
     public enum ClickHouseBinaryLogicalOperator {
-        AND("AND", "and") {
+        AND("AND") {
             @Override
             public ClickHouseConstant apply(ClickHouseConstant left, ClickHouseConstant right) {
                 if (left.isNull() && right.isNull()) {
@@ -34,7 +34,7 @@ public class ClickHouseBinaryLogicalOperation extends ClickHouseExpression {
                 }
             }
         },
-        OR("OR", "or") {
+        OR("OR") {
             @Override
             public ClickHouseConstant apply(ClickHouseConstant left, ClickHouseConstant right) {
                 if (!left.isNull() && left.asBooleanNotNull()) {

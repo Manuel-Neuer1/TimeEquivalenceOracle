@@ -14,3 +14,48 @@ database*.log
 database*.properties
 database*.script
 databases/
+
+# Local agent/tooling state
+.codex
+.codex/
+.agents/
+
+# IDE/editor files
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Java/Maven build outputs
+*.class
+*.jar
+*.war
+*.ear
+out/
+build/
+
+# Runtime logs and temporary outputs
+*.log
+logs/*
+!logs/.gitignore
+bug-log/
+
+# Local databases and generated test artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.mv.db
+
+# Local notes / drafts
+approach(1).md
+approach.md
+proof.md
+docs/cert-certified-chain.md
+docs/cert-mutation-chain.md
+docs/postgres-time-equivalence-signature-plan.md

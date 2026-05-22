@@ -3,6 +3,7 @@ package sqlancer.mysql.ast;
 import java.util.function.BinaryOperator;
 import java.util.stream.Stream;
 
+import sqlancer.IgnoreMeException;
 import sqlancer.Randomly;
 import sqlancer.mysql.MySQLSchema.MySQLDataType;
 import sqlancer.mysql.ast.MySQLCastOperation.CastType;
@@ -27,16 +28,20 @@ public class MySQLComputableFunction implements MySQLExpression {
 
     public enum MySQLFunction {
 
-        // ABS(1, "ABS") {
-        // @Override
-        // public MySQLConstant apply(MySQLConstant[] args, MySQLExpression[] origArgs) {
-        // if (args[0].isNull()) {
-        // return MySQLConstant.createNullConstant();
-        // }
-        // MySQLConstant intVal = args[0].castAs(CastType.SIGNED);
-        // return MySQLConstant.createIntConstant(Math.abs(intVal.getInt()));
-        // }
-        // },
+        ABS(1, "ABS") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] args, MySQLExpression... origArgs) {
+                MySQLConstant arg = args[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                MySQLConstant intVal = arg.castAs(CastType.SIGNED);
+                return MySQLConstant.createIntConstant(Math.abs(intVal.getInt()));
+            }
+        },
         /**
          * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/bit-functions.html#function_bit-count">Bit Functions
          *      and Operators</a>
@@ -54,6 +59,48 @@ public class MySQLComputableFunction implements MySQLExpression {
                 }
             }
 
+        },
+        CEIL(1, "CEIL") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                MySQLConstant arg = evaluatedArgs[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                MySQLConstant intVal = arg.castAs(CastType.SIGNED);
+                return MySQLConstant.createIntConstant(intVal.getInt());
+            }
+        },
+        FLOOR(1, "FLOOR") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                MySQLConstant arg = evaluatedArgs[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                MySQLConstant intVal = arg.castAs(CastType.SIGNED);
+                return MySQLConstant.createIntConstant(intVal.getInt());
+            }
+        },
+        ROUND(1, "ROUND") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                MySQLConstant arg = evaluatedArgs[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                MySQLConstant intVal = arg.castAs(CastType.SIGNED);
+                return MySQLConstant.createIntConstant(intVal.getInt());
+            }
         },
         // BENCHMARK(2, "BENCHMARK") {
         //
@@ -91,6 +138,53 @@ public class MySQLComputableFunction implements MySQLExpression {
                 return true;
             }
 
+        },
+        LENGTH(1, "LENGTH") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                MySQLConstant arg = evaluatedArgs[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                return MySQLConstant.createIntConstant(arg.castAsString().length());
+            }
+        },
+        CHAR_LENGTH(1, "CHAR_LENGTH") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                MySQLConstant arg = evaluatedArgs[0];
+                if (arg.isNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                    throw new IgnoreMeException();
+                }
+                return MySQLConstant.createIntConstant(arg.castAsString().length());
+            }
+        },
+        CONCAT(2, "CONCAT") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                StringBuilder sb = new StringBuilder();
+                for (MySQLConstant arg : evaluatedArgs) {
+                    if (arg.isNull()) {
+                        return MySQLConstant.createNullConstant();
+                    }
+                    if (arg instanceof MySQLConstant.MySQLDoubleConstant) {
+                        throw new IgnoreMeException();
+                    }
+                    sb.append(arg.castAsString());
+                }
+                return MySQLConstant.createStringConstant(sb.toString());
+            }
+
+            @Override
+            public boolean isVariadic() {
+                return true;
+            }
         },
         /**
          * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/control-flow-functions.html#function_if">Flow Control
@@ -131,6 +225,21 @@ public class MySQLComputableFunction implements MySQLExpression {
             }
 
         },
+        NULLIF(2, "NULLIF") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... origArgs) {
+                MySQLConstant left = evaluatedArgs[0];
+                MySQLConstant right = evaluatedArgs[1];
+                if (left.isNull() || right.isNull()) {
+                    return left;
+                }
+                MySQLConstant isEquals = left.isEquals(right);
+                if (!isEquals.isNull() && isEquals.asBooleanNotNull()) {
+                    return MySQLConstant.createNullConstant();
+                }
+                return left;
+            }
+        },
         LEAST(2, "LEAST", true) {
 
             @Override
@@ -143,6 +252,18 @@ public class MySQLComputableFunction implements MySQLExpression {
             @Override
             public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
                 return aggregate(evaluatedArgs, (max, cur) -> cur.isLessThan(max).asBooleanNotNull() ? max : cur);
+            }
+        },
+        SUBSTRING(2, "SUBSTRING") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                return substringImpl(evaluatedArgs, 2);
+            }
+        },
+        SUBSTRING_LEN(3, "SUBSTRING") {
+            @Override
+            public MySQLConstant apply(MySQLConstant[] evaluatedArgs, MySQLExpression... args) {
+                return substringImpl(evaluatedArgs, 3);
             }
         };
 
@@ -162,6 +283,46 @@ public class MySQLComputableFunction implements MySQLExpression {
                 least = op.apply(right, left);
             }
             return castToMostGeneralType(least, evaluatedArgs);
+        }
+
+        private static MySQLConstant substringImpl(MySQLConstant[] evaluatedArgs, int arity) {
+            MySQLConstant str = evaluatedArgs[0];
+            MySQLConstant pos = evaluatedArgs[1];
+            if (str.isNull() || pos.isNull()) {
+                return MySQLConstant.createNullConstant();
+            }
+            if (str instanceof MySQLConstant.MySQLDoubleConstant || pos instanceof MySQLConstant.MySQLDoubleConstant) {
+                throw new IgnoreMeException();
+            }
+            String s = str.castAsString();
+            int start = (int) pos.castAs(CastType.SIGNED).getInt();
+            if (start == 0) {
+                return MySQLConstant.createStringConstant("");
+            }
+            if (start > 0) {
+                start = start - 1;
+            } else {
+                start = s.length() + start;
+            }
+            if (start < 0) {
+                start = 0;
+            }
+            if (start > s.length()) {
+                return MySQLConstant.createStringConstant("");
+            }
+            if (arity == 2) {
+                return MySQLConstant.createStringConstant(s.substring(start));
+            }
+            MySQLConstant lenArg = evaluatedArgs[2];
+            if (lenArg.isNull() || lenArg instanceof MySQLConstant.MySQLDoubleConstant) {
+                return MySQLConstant.createNullConstant();
+            }
+            int len = (int) lenArg.castAs(CastType.SIGNED).getInt();
+            if (len <= 0) {
+                return MySQLConstant.createStringConstant("");
+            }
+            int end = Math.min(s.length(), start + len);
+            return MySQLConstant.createStringConstant(s.substring(start, end));
         }
 
         MySQLFunction(int nrArgs, String functionName) {

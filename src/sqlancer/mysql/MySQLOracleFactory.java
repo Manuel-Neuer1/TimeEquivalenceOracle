@@ -13,7 +13,10 @@ import sqlancer.mysql.gen.MySQLExpressionGenerator;
 import sqlancer.mysql.oracle.MySQLDQEOracle;
 import sqlancer.mysql.oracle.MySQLDQPOracle;
 import sqlancer.mysql.oracle.MySQLFuzzer;
+import sqlancer.mysql.oracle.MySQLJoinEquivalenceOracle;
 import sqlancer.mysql.oracle.MySQLPivotedQuerySynthesisOracle;
+import sqlancer.mysql.oracle.MySQLSetOpOracle;
+import sqlancer.mysql.oracle.MySQLTimeEquivalenceOracle;
 
 public enum MySQLOracleFactory implements OracleFactory<MySQLGlobalState> {
 
@@ -81,6 +84,24 @@ public enum MySQLOracleFactory implements OracleFactory<MySQLGlobalState> {
         @Override
         public TestOracle<MySQLGlobalState> create(MySQLGlobalState globalState) throws SQLException {
             return new MySQLDQEOracle(globalState);
+        }
+    },
+    SET_OP {
+        @Override
+        public TestOracle<MySQLGlobalState> create(MySQLGlobalState globalState) throws SQLException {
+            return new MySQLSetOpOracle(globalState);
+        }
+    },
+    INNER_CROSS_JOIN {
+        @Override
+        public TestOracle<MySQLGlobalState> create(MySQLGlobalState globalState) throws SQLException {
+            return new MySQLJoinEquivalenceOracle(globalState);
+        }
+    },
+    TIME_EQUIV {
+        @Override
+        public TestOracle<MySQLGlobalState> create(MySQLGlobalState globalState) throws SQLException {
+            return new MySQLTimeEquivalenceOracle(globalState);
         }
     };
 }

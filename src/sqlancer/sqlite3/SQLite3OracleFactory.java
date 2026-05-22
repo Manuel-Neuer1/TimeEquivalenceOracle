@@ -14,6 +14,7 @@ import sqlancer.sqlite3.gen.SQLite3ExpressionGenerator;
 import sqlancer.sqlite3.oracle.SQLite3CODDTestOracle;
 import sqlancer.sqlite3.oracle.SQLite3Fuzzer;
 import sqlancer.sqlite3.oracle.SQLite3PivotedQuerySynthesisOracle;
+import sqlancer.sqlite3.oracle.SQLite3WhereEquivalenceOracle;
 import sqlancer.sqlite3.oracle.tlp.SQLite3TLPAggregateOracle;
 import sqlancer.sqlite3.oracle.tlp.SQLite3TLPDistinctOracle;
 import sqlancer.sqlite3.oracle.tlp.SQLite3TLPGroupByOracle;
@@ -61,6 +62,12 @@ public enum SQLite3OracleFactory implements OracleFactory<SQLite3GlobalState> {
             return new TLPWhereOracle<>(globalState, gen, expectedErrors);
         }
 
+    },
+    WHERE_EQUIV {
+        @Override
+        public TestOracle<SQLite3GlobalState> create(SQLite3GlobalState globalState) throws SQLException {
+            return new SQLite3WhereEquivalenceOracle(globalState);
+        }
     },
     DISTINCT {
         @Override

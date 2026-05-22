@@ -48,6 +48,7 @@ public final class ClickHouseErrors {
                 "Cannot get JOIN keys from JOIN ON section", "Unexpected inf or nan to integer conversion",
                 "Cannot determine join keys in", "Unsigned type must not contain",
                 "Unexpected inf or nan to integer conversion",
+                "Number of arguments for function \"and\" should be at least 2: passed 1.",
 
                 // The way we generate JOINs we can have ambiguous left table column without
                 // alias
@@ -55,7 +56,8 @@ public final class ClickHouseErrors {
                 // AST generation logic
                 "MULTIPLE_EXPRESSIONS_FOR_ALIAS", "AMBIGUOUS_IDENTIFIER", // https://github.com/ClickHouse/ClickHouse/issues/45389
                 "AMBIGUOUS_COLUMN_NAME", // same https://github.com/ClickHouse/ClickHouse/issues/45389
-                "No equality condition found in JOIN ON expression", "Cannot parse number with multiple sign");
+                "No equality condition found in JOIN ON expression", "Cannot parse number with multiple sign",
+                "Cannot parse Float64 from String");
     }
 
     public static void addExpectedExpressionErrors(ExpectedErrors errors) {

@@ -139,7 +139,13 @@ public class MySQLProvider extends SQLProviderAdapter<MySQLGlobalState, MySQLOpt
 
     @Override
     public void generateDatabase(MySQLGlobalState globalState) throws Exception {
-        while (globalState.getSchema().getDatabaseTables().size() < Randomly.getNotCachedInteger(1, 2)) {
+        int minTables = 1;
+        if (globalState.getDbmsSpecificOptions().getTestOracleFactory().stream()
+                .anyMatch((o) -> o == MySQLOracleFactory.INNER_CROSS_JOIN)) {
+            minTables = 2;
+        }
+        int targetTables = (int) Randomly.getNotCachedInteger(minTables, minTables + 2);
+        while (globalState.getSchema().getDatabaseTables().size() < targetTables) {
             String tableName = DBMSCommon.createTableName(globalState.getSchema().getDatabaseTables().size());
             SQLQueryAdapter createTable = MySQLTableGenerator.generate(globalState, tableName);
             globalState.executeStatement(createTable);

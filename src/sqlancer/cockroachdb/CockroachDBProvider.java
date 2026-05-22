@@ -137,7 +137,8 @@ public class CockroachDBProvider extends SQLProviderAdapter<CockroachDBGlobalSta
 
         standardSettings.add("-- Disable the collection of metrics and hope that it helps performance");
         standardSettings.add("SET CLUSTER SETTING sql.metrics.statement_details.enabled = 'off'");
-        standardSettings.add("SET CLUSTER SETTING sql.metrics.statement_details.plan_collection.enabled = 'off'");
+        // NOTE: Disabled due to incompatibility on some versions/targets.
+        // standardSettings.add("SET CLUSTER SETTING sql.metrics.statement_details.plan_collection.enabled = 'off'");
         standardSettings.add("SET CLUSTER SETTING sql.stats.automatic_collection.enabled = 'off'");
         standardSettings.add("SET CLUSTER SETTING timeseries.storage.enabled = 'off'");
 

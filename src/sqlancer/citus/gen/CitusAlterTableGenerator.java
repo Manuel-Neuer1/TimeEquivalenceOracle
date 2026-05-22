@@ -37,7 +37,7 @@ public class CitusAlterTableGenerator extends PostgresAlterTableGenerator {
         action.remove(Action.SET_WITHOUT_CLUSTER);
         action.remove(Action.SET_WITH_OIDS);
         action.remove(Action.SET_WITHOUT_OIDS);
-        action.remove(Action.SET_LOGGED_UNLOGGED);
+        // action.remove(Action.SET_LOGGED_UNLOGGED);
         action.remove(Action.NOT_OF);
         action.remove(Action.OWNER_TO);
         action.remove(Action.REPLICA_IDENTITY);
